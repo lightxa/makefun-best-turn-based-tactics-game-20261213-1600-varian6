@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galebound Kites — Rooftop Tactics of Wind Drift, String Cuts and Lantern Volleys</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif; color: #fff3dd; min-height: 100vh;
+    background: linear-gradient(180deg, #2b2350 0%, #6b3560 34%, #c65d4e 62%, #eda15c 82%, #f7c873 100%);
+    overflow-x: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .5;
+    background:
+      radial-gradient(2px 2px at 12% 18%, #fff8, transparent 60%),
+      radial-gradient(2px 2px at 38% 9%, #fff7, transparent 60%),
+      radial-gradient(2px 2px at 66% 15%, #fff8, transparent 60%),
+      radial-gradient(2px 2px at 84% 7%, #fff6, transparent 60%),
+      radial-gradient(90px 90px at 88% 22%, #ffe9a8cc, #ffb45e55 55%, transparent 72%);
+  }
+  #wrap { position: relative; max-width: 1280px; margin: 0 auto; padding: 10px 14px 14px; }
+  header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 34px; letter-spacing: 2px; text-shadow: 0 2px 0 #5b2340, 0 4px 14px #0008; }
+  h1 .kite { color: #ffd166; }
+  .tagline { font-style: italic; color: #ffe3b3; font-size: 15px; }
+  #initiative {
+    display: flex; gap: 6px; align-items: center; margin: 8px 0; padding: 7px 10px;
+    background: #241b3acc; border: 1px solid #ffd16666; border-radius: 12px; min-height: 52px;
+  }
+  #initiative .lbl { font-size: 12px; letter-spacing: 2px; color: #ffd166; margin-right: 4px; }
+  .chip {
+    display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 3px 6px;
+    border-radius: 9px; background: #3a2b57; border: 2px solid transparent; font-size: 11px; line-height: 1.25;
+  }
+  .chip b { font-size: 12px; }
+  .chip.foe { background: #572b3a; }
+  .chip.active { border-color: #ffd166; box-shadow: 0 0 12px #ffd16688; transform: translateY(-2px); }
+  .chip.done { opacity: .38; }
+  .chip.dead { opacity: .22; text-decoration: line-through; }
+  #stage { display: grid; grid-template-columns: 212px 1fr 238px; gap: 12px; align-items: start; }
+  .panel {
+    background: #241b3ad9; border: 1px solid #ffd16655; border-radius: 14px; padding: 12px;
+    box-shadow: 0 10px 28px #0007;
+  }
+  .panel h2 { font-size: 15px; letter-spacing: 1.6px; color: #ffd166; margin-bottom: 8px; }
+  .panel p { font-size: 13.5px; line-height: 1.45; color: #ffe9c9; }
+  #windBox { text-align: center; padding: 10px 6px; background: #173a4d99; border-radius: 12px; margin: 8px 0; }
+  #windArrow { font-size: 44px; line-height: 1; color: #aee7ff; text-shadow: 0 0 16px #6fd3ff; }
+  #windName { font-size: 14px; font-weight: bold; color: #d8f4ff; }
+  #windNext { font-size: 12px; color: #a8c8d8; }
+  .legend { font-size: 12.5px; line-height: 1.9; color: #ffe9c9; }
+  .sw { display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 7px; vertical-align: -2px; border: 1px solid #0007; }
+  #boardWrap { position: relative; }
+  canvas {
+    display: block; width: 100%; border-radius: 16px; border: 2px solid #ffd16677;
+    box-shadow: 0 18px 44px #000a; background: #7a3b4f; cursor: pointer;
+  }
+  #banner {
+    position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 5;
+    background: #173a4de6; color: #d8f4ff; border: 1px solid #aee7ff; border-radius: 999px;
+    padding: 8px 22px; font-size: 19px; letter-spacing: 1px; display: none; white-space: nowrap;
+    box-shadow: 0 8px 24px #0009;
+  }
+  #overlay {
+    position: absolute; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #241b3a38, #160f2aa8 80%); border-radius: 16px; text-align: center;
+  }
+  #overlay .card { max-width: 560px; padding: 26px 34px; }
+  #overlay h2 { font-size: 44px; letter-spacing: 3px; color: #ffd166; text-shadow: 0 3px 0 #5b2340, 0 6px 22px #000; }
+  #overlay p { margin: 12px 0; font-size: 16.5px; line-height: 1.55; color: #fff3dd; }
+  .bigbtn {
+    font-family: inherit; font-size: 19px; letter-spacing: 1px; cursor: pointer; margin-top: 10px;
+    background: linear-gradient(180deg, #ffd166, #f08c4a); color: #4a1f2e; border: none;
+    padding: 13px 34px; border-radius: 999px; box-shadow: 0 8px 22px #0008; font-weight: bold;
+  }
+  .bigbtn:hover { filter: brightness(1.08); }
+  #unitCard .name { font-size: 19px; color: #ffd166; }
+  #unitCard .cls { font-style: italic; color: #ffc9a3; font-size: 13px; margin-bottom: 6px; }
+  .bar { height: 12px; background: #120c26; border-radius: 6px; overflow: hidden; margin: 5px 0 8px; border: 1px solid #ffd16644; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #7ee08a, #c6f27e); }
+  .bar.foe i { background: linear-gradient(90deg, #ff7a6b, #ffb36b); }
+  .stats { font-size: 13px; line-height: 1.7; color: #ffe9c9; }
+  #preview {
+    margin-top: 9px; padding: 9px 10px; border-radius: 10px; background: #4d1f33cc;
+    border: 1px solid #ff9d7a88; font-size: 13.5px; line-height: 1.55; display: none;
+  }
+  #preview b { color: #ffb36b; }
+  .abtn {
+    display: block; width: 100%; text-align: left; font-family: inherit; cursor: pointer;
+    margin: 7px 0; padding: 9px 11px; border-radius: 10px; font-size: 14px;
+    background: linear-gradient(180deg, #4a3670, #35245a); color: #fff3dd; border: 1px solid #ffd16655;
+  }
+  .abtn small { display: block; color: #d9c8ff; font-size: 12px; margin-top: 2px; line-height: 1.35; }
+  .abtn:hover:not(:disabled) { border-color: #ffd166; }
+  .abtn.armed { background: linear-gradient(180deg, #b3543f, #7c2f3e); border-color: #ffd166; }
+  .abtn:disabled { opacity: .42; cursor: default; }
+  #log { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: #e8d9ff; max-height: 168px; overflow: hidden; }
+  #log div { border-top: 1px solid #ffffff1c; padding: 3px 0; }
+  footer { margin-top: 10px; text-align: center; font-size: 13px; color: #ffe3b3; text-shadow: 0 1px 4px #0009; }
+  kbd { background: #241b3a; border: 1px solid #ffd16688; border-bottom-width: 3px; border-radius: 5px; padding: 0 6px; font-family: inherit; }
+  @media (max-width: 980px) { #stage { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>GALEBOUND <span class="kite">KITES</span></h1>
+    <span class="tagline">paper-lantern archers duel soot-kite raiders across three windy rooftops</span>
+  </header>
+  <div id="initiative"><span class="lbl">TURN ORDER</span></div>
+  <div id="stage">
+    <aside class="panel">
+      <h2 id="mapName">ROOFTOP I</h2>
+      <p id="objective"></p>
+      <div id="windBox">
+        <div style="font-size:11px;letter-spacing:2px;color:#aee7ff">WIND AT ROUND'S END</div>
+        <div id="windArrow">➜</div>
+        <div id="windName">East gust</div>
+        <div id="windNext"></div>
+      </div>
+      <p>The gust shoves every unanchored duelist one tile. Chimneys shelter the tile behind them. Gaps and chimneys crash for 2.</p>
+      <div class="legend" style="margin-top:9px">
+        <span class="sw" style="background:#8a5a63"></span>chimney · cover + shelter<br>
+        <span class="sw" style="background:#ffd166"></span>ridge · +1 range, +10% hit<br>
+        <span class="sw" style="background:#7fd4c1"></span>vent updraft · +2 move<br>
+        <span class="sw" style="background:#f4a7c3"></span>laundry line · cover<br>
+        <span class="sw" style="background:#241b3a"></span>gap between roofs
+      </div>
+    </aside>
+    <div id="boardWrap">
+      <canvas id="board" width="800" height="640"></canvas>
+      <div id="banner"></div>
+      <div id="overlay"><div class="card">
+        <h2 id="ovTitle">GALEBOUND KITES</h2>
+        <p id="ovText"></p>
+        <button class="bigbtn" id="ovBtn">Take the roof</button>
+      </div></div>
+    </div>
+    <aside class="panel">
+      <h2>DUELIST</h2>
+      <div id="unitCard"></div>
+      <div id="preview"></div>
+      <div id="abilities"></div>
+      <div id="log"></div>
+    </aside>
+  </div>
+  <footer>
+    Click a blue tile to move · click a foe in the red ring to strike · <kbd>←↑↓→</kbd> cursor · <kbd>Enter</kbd> confirm ·
+    <kbd>1</kbd>–<kbd>3</kbd> abilities · <kbd>Space</kbd> end turn · <kbd>Esc</kbd> cancel · <kbd>M</kbd> sound
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
